@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>中医问诊单 · 手机填写版</title>
+<title>中医辨证调查问卷 · 手机版</title>
 <style>
 :root{
   --ink:#22303c; --sub:#6b7d8c; --line:#e3ded3; --line2:#eee9df;
@@ -132,8 +132,8 @@ section.block.closed .bbody{display:none}
   <div class="wrap">
     <div class="seal">🌿</div>
     <div class="htxt">
-      <h1>中医四诊问诊单</h1>
-      <p>请按近 1～2 周的实际情况勾选 · 约需 5 分钟 · 信息仅用于本次诊疗</p>
+      <h1>望闻问切-辩证调查</h1>
+      <p>请按近 1～2 周的实际情况勾选 · 约需 5 分钟 · 信息仅用于本次交流；</p>
     </div>
   </div>
 </header>
@@ -157,12 +157,12 @@ section.block.closed .bbody{display:none}
   <div id="form"></div>
 
   <div class="hint" style="border-color:#e6c9a6;background:#fdf4e8">
-    <b>📤 提交方式（无需联网、无需服务器）：</b>填完后点下方「生成问诊小结」→ 点「复制到剪贴板」→ 回到微信，长按输入框粘贴发给医生。
+    <b>📤 提交方式：</b>填完后点下方「生成辨证小结」→ 点「复制到剪贴板」→ 回到微信，长按输入框粘贴发给指定人。
     舌象照片请<b>另外单独发原图</b>（原单分辨率更高）。整份数据只存在你手机本机，不会上传到任何服务器。<br><br>
     <b>填写说明：</b>点选符合你的选项，可多选；带横线的可填具体数字或时间。不确定的项目可跳过，舌象照片建议自然光下拍摄、不美颜。<br>
     本表用于辅助中医辨证，<b>不能替代面诊</b>；如出现剧烈胸痛、持续高热、呕血黑便、意识不清等情况，请立即就医。
   </div>
-  <div class="foot">问诊单 · 线上提交版</div>
+  <div class="foot">辩证调查小结 · 手机线上提交</div>
 </div>
 
 <!-- 操作区 -->
@@ -174,7 +174,7 @@ section.block.closed .bbody{display:none}
     </div>
     <div style="display:flex;gap:8px">
       <button class="btn gho" style="flex:1" onclick="saveDraft(true)">💾 存草稿</button>
-      <button class="btn pri" style="flex:2" onclick="openResult()">📋 生成问诊小结</button>
+      <!-- <button class="btn pri" style="flex:2" onclick="openResult()">📋 生成辩证调查小结</button> -->
     </div>
   </div>
 </div>
@@ -182,7 +182,7 @@ section.block.closed .bbody{display:none}
 <!-- 结果弹层 -->
 <div class="mask" id="mask" onclick="if(event.target===this)closeResult()">
   <div class="sheet">
-    <h3>问诊小结已生成</h3>
+    <h3>辩证调查小结已生成</h3>
     <div class="tip">点「复制」后回微信粘贴发送即可 · 也可直接截图</div>
     <div class="acts">
       <button class="btn pri" onclick="copyResult()">📋 复制到剪贴板</button>
@@ -508,7 +508,7 @@ function updateProgress(){
 /* 文本小结 */
 function toText(d){
   const L=[];
-  L.push("========== 中医问诊单 ==========");
+  L.push("========== 辩证调查单 ==========");
   L.push(`填写时间：${new Date().toLocaleString("zh-CN",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"})}`);
   L.push(`姓名：${d.basic.name||"—"}　性别：${d.basic.sex||"—"}　年龄：${d.basic.age||"—"} 岁`);
   L.push(`日期：${d.basic.date||"—"}　身高体重：${d.basic.hw||"—"}　电话：${d.basic.tel||"—"}`);
