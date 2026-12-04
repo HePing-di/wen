@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>中医问诊单 · 手机填写版</title>
+<style>
+:root{
+  --ink:#22303c; --sub:#6b7d8c; --line:#e3ded3; --line2:#eee9df;
+  --paper:#fbf9f4; --card:#ffffff; --brand:#8c5a3b; --brand2:#b08253;
+  --ok:#3f7d58; --warn:#c0392b; --chip:#f4f0e6;
+  --nav:56px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+  font-size:15px; line-height:1.6; padding-bottom:24px;
+}
+.wrap{max-width:820px;margin:0 auto;padding:0 12px}
+
+/* 顶部 */
+header{background:linear-gradient(160deg,#8c5a3b,#6f452c);color:#fff;padding:18px 0 16px}
+header .wrap{display:flex;align-items:center;gap:12px}
+.seal{width:42px;height:42px;border-radius:10px;background:rgba(255,255,255,.14);
+  display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+.htxt h1{margin:0;font-size:19px;letter-spacing:1px;font-weight:600}
+.htxt p{margin:3px 0 0;font-size:12px;opacity:.82}
+
+/* 基本信息 */
+.basics{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-top:14px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.03)}
+.basics h2{margin:0 0 10px;font-size:15px;color:var(--brand);display:flex;align-items:center;gap:6px}
+.bgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld.full{grid-column:1/-1}
+.fld label{font-size:12px;color:var(--sub)}
+.fld .req{color:var(--warn)}
+input[type=text],input[type=tel],input[type=number],input[type=date],input[type=time],textarea,select{
+  width:100%;border:1px solid var(--line);background:#fdfcf8;border-radius:9px;
+  padding:9px 10px;font-size:15px;color:var(--ink);font-family:inherit;outline:none;
+}
+input:focus,textarea:focus,select:focus{border-color:var(--brand2);background:#fff}
+textarea{min-height:64px;resize:vertical;line-height:1.55}
+
+/* 分节 */
+section.block{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-top:12px;overflow:hidden}
+.bhead{display:flex;align-items:center;gap:8px;padding:11px 14px;background:#f6f2e8;border-bottom:1px solid var(--line2);cursor:pointer;user-select:none}
+.bhead .no{width:20px;height:20px;border-radius:6px;background:var(--brand);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.bhead h3{margin:0;font-size:15px;font-weight:600;flex:1}
+.bhead .cnt{font-size:11px;color:var(--sub);background:#fff;border:1px solid var(--line);border-radius:20px;padding:1px 8px}
+.bhead .arw{color:var(--sub);font-size:12px;transition:transform .2s}
+section.block.closed .arw{transform:rotate(-90deg)}
+section.block.closed .bbody{display:none}
+.bbody{padding:6px 14px 14px}
+
+.row{display:flex;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line2);align-items:flex-start}
+.row:last-child{border-bottom:none}
+.row .lb{flex:none;width:76px;font-size:13.5px;color:var(--ink);font-weight:600;padding-top:3px}
+.row .lb small{display:block;font-weight:400;color:var(--sub);font-size:11px;line-height:1.35}
+.row .ct{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+
+/* 选项 */
+.chip{position:relative;display:inline-flex;align-items:center;padding:6px 12px;border:1px solid var(--line);
+  border-radius:20px;background:var(--chip);font-size:13.5px;color:#41525f;cursor:pointer;transition:.15s}
+.chip input{position:absolute;opacity:0;width:0;height:0}
+.chip.on{background:#f0e2d4;border-color:var(--brand2);color:#6f452c;font-weight:600}
+.chip.no{background:#fdeceb;border-color:#e6b3ad;color:#a5342a}
+.chip.no.on{background:#e7a89f;border-color:#c0392b;color:#fff}
+.inline{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--sub)}
+.inline input{width:58px;border:1px solid var(--line);border-radius:7px;padding:4px 6px;font-size:13px;background:#fdfcf8;text-align:center}
+.inline input.w85{width:80px}
+.inline select{width:auto;padding:4px 6px;font-size:13px;border:1px solid var(--line);border-radius:7px;background:#fdfcf8}
+.u{font-size:12px;color:var(--sub)}
+.note{width:100%;margin-top:5px;font-size:13px;border:1px dashed var(--line);border-radius:8px;padding:6px 8px;background:#fdfcf8}
+.note:focus{border-color:var(--brand2);border-style:solid}
+
+/* 舌象图形 */
+.tongue{display:flex;gap:12px;flex-wrap:wrap;width:100%}
+.tbox{flex:1;min-width:230px;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fdfcf8}
+.tbox h4{margin:0 0 8px;font-size:12.5px;color:var(--brand);font-weight:600}
+.tongueimg{width:100%;max-width:230px;display:block;margin:0 auto 8px}
+.upbtn{display:block;width:100%;border:1px dashed var(--brand2);color:var(--brand);background:#fbf4ec;
+  border-radius:9px;padding:9px;text-align:center;font-size:13px;cursor:pointer;margin-top:6px}
+.upbtn input{display:none}
+.thumb{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.thumb img{width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.thumb span{font-size:11px;color:var(--sub);width:100%}
+
+/* 分档单选 */
+.grade{display:flex;gap:6px;flex-wrap:wrap;width:100%}
+.gbtn{flex:1;min-width:74px;text-align:center;border:1px solid var(--line);background:var(--chip);border-radius:9px;
+  padding:7px 4px;font-size:12.5px;color:#41525f;cursor:pointer}
+.gbtn input{display:none}
+.gbtn.on{background:#f0e2d4;border-color:var(--brand2);color:#6f452c;font-weight:600}
+
+/* 底部操作条 */
+.tabbar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);border-top:1px solid var(--line);
+  backdrop-filter:blur(8px);z-index:30}
+.tabbar .wrap{display:flex;align-items:center;gap:8px;padding:8px 12px}
+.pbar{flex:1;min-width:0}
+.pbar .pt{font-size:11px;color:var(--sub);margin-bottom:3px}
+.ptrack{height:5px;background:#ece6da;border-radius:5px;overflow:hidden}
+.pfill{height:100%;width:0;background:linear-gradient(90deg,var(--brand2),var(--brand));transition:width .25s}
+.btn{border:none;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap}
+.btn.pri{background:var(--brand);color:#fff}
+.btn.gho{background:#f1ece1;color:#5c6b77}
+.btn:active{opacity:.85}
+.btn.sm{padding:7px 11px;font-size:13px;border-radius:8px}
+
+/* 弹层 */
+.mask{position:fixed;inset:0;background:rgba(20,28,35,.5);z-index:40;display:none;align-items:flex-end}
+.mask.show{display:flex}
+.sheet{background:var(--paper);width:100%;max-width:820px;margin:0 auto;border-radius:18px 18px 0 0;max-height:92vh;overflow:auto;padding:16px 14px 22px}
+.sheet h3{margin:2px 0 4px;font-size:17px;text-align:center}
+.sheet .tip{text-align:center;font-size:12px;color:var(--sub);margin-bottom:12px}
+.acts{display:flex;gap:8px;margin-bottom:12px}
+.acts .btn{flex:1}
+#resultText{width:100%;height:44vh;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px;
+  font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.6;background:#fff;color:var(--ink)}
+.msg{position:fixed;left:50%;top:22px;transform:translateX(-50%);background:rgba(34,48,60,.94);color:#fff;
+  padding:9px 16px;border-radius:20px;font-size:13.5px;z-index:99;opacity:0;transition:.25s;pointer-events:none;max-width:88vw;text-align:center}
+.msg.show{opacity:1}
+.hint{font-size:12px;color:var(--sub);background:#f6f2e8;border:1px solid var(--line2);border-radius:10px;padding:9px 11px;margin-top:12px;line-height:1.6}
+.foot{text-align:center;font-size:11px;color:#a5b1bb;padding:16px 0 4px}
+@media(max-width:400px){ .row .lb{width:66px;font-size:13px} .chip{padding:6px 10px;font-size:13px} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="seal">🌿</div>
+    <div class="htxt">
+      <h1>中医四诊问诊单</h1>
+      <p>请按近 1～2 周的实际情况勾选 · 约需 5 分钟 · 信息仅用于本次诊疗</p>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="basics">
+    <h2>📋 基本信息</h2>
+    <div class="bgrid">
+      <div class="fld"><label>姓名 <span class="req">*</span></label><input type="text" id="b_name" placeholder="请填写"></div>
+      <div class="fld"><label>性别</label><select id="b_sex"><option value="">请选择</option><option>男</option><option>女</option></select></div>
+      <div class="fld"><label>年龄</label><input type="tel" id="b_age" placeholder="岁" inputmode="numeric"></div>
+      <div class="fld"><label>填写日期</label><input type="date" id="b_date"></div>
+      <div class="fld"><label>身高 / 体重</label><div style="display:flex;gap:6px;align-items:center"><input type="tel" id="b_h" placeholder="cm"><span class="u">/</span><input type="tel" id="b_w" placeholder="kg"></div></div>
+      <div class="fld"><label>联系电话（选填，便于回诊）</label><input type="tel" id="b_tel" placeholder="选填"></div>
+      <div class="fld full"><label>主诉 <span class="req">*</span>（哪里最不舒服，多长时间了）</label><textarea id="b_cc" placeholder="例：胃胀三个月，饭后明显，近期睡眠变差"></textarea></div>
+      <div class="fld full"><label>现病史 / 已做检查与用药（选填）</label><textarea id="b_pi" placeholder="既往诊断、化验或影像结果、正在服用的中西药"></textarea></div>
+    </div>
+  </div>
+
+  <div id="form"></div>
+
+  <div class="hint" style="border-color:#e6c9a6;background:#fdf4e8">
+    <b>📤 提交方式（无需联网、无需服务器）：</b>填完后点下方「生成问诊小结」→ 点「复制到剪贴板」→ 回到微信，长按输入框粘贴发给医生。
+    舌象照片请<b>另外单独发原图</b>（原单分辨率更高）。整份数据只存在你手机本机，不会上传到任何服务器。<br><br>
+    <b>填写说明：</b>点选符合你的选项，可多选；带横线的可填具体数字或时间。不确定的项目可跳过，舌象照片建议自然光下拍摄、不美颜。<br>
+    本表用于辅助中医辨证，<b>不能替代面诊</b>；如出现剧烈胸痛、持续高热、呕血黑便、意识不清等情况，请立即就医。
+  </div>
+  <div class="foot">问诊单 · 线上提交版</div>
+</div>
+
+<!-- 操作区 -->
+<div class="wrap" style="position:static;padding-bottom:8px">
+  <div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:14px">
+    <div class="pbar" style="margin-bottom:10px">
+      <div class="pt">完成度 <span id="ptxt">0%</span> · 必填 <span id="reqtxt">未完成</span></div>
+      <div class="ptrack"><div class="pfill" id="pfill"></div></div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn gho" style="flex:1" onclick="saveDraft(true)">💾 存草稿</button>
+      <button class="btn pri" style="flex:2" onclick="openResult()">📋 生成问诊小结</button>
+    </div>
+  </div>
+</div>
+
+<!-- 结果弹层 -->
+<div class="mask" id="mask" onclick="if(event.target===this)closeResult()">
+  <div class="sheet">
+    <h3>问诊小结已生成</h3>
+    <div class="tip">点「复制」后回微信粘贴发送即可 · 也可直接截图</div>
+    <div class="acts">
+      <button class="btn pri" onclick="copyResult()">📋 复制到剪贴板</button>
+      <button class="btn gho" onclick="downloadResult()">💾 存为 .txt</button>
+    </div>
+    <div class="acts">
+      <button class="btn gho" onclick="shareResult()" id="shareBtn" style="display:none">📨 系统分享</button>
+      <button class="btn gho" onclick="closeResult()">关闭继续修改</button>
+    </div>
+    <textarea id="resultText" readonly></textarea>
+    <div class="hint" style="margin-top:10px">
+      复制失败时：长按上方文本框 → 全选 → 复制。<br>
+      若填写了舌象照片，请回到相册把<b>原图</b>单独发给医生，照片不会随文字一起发送。
+    </div>
+  </div>
+</div>
+
+<div class="msg" id="msg"></div>
+
+<script>
+/* ============ 表单定义：完全对应原纸质问诊单 ============ */
+const SECTIONS = [
+{ t:"饮食 · 胃脘", rows:[
+  { k:"appetite", lb:"食欲", opts:["饭前饿","饭前不饿","食量正常","食量减少","食量增多","饭后胃胀","饭后打嗝","嗳气","厌油腻"],
+    nums:[{id:"lunch",t:"中午",u:"碗饭"},{id:"dinner",t:"晚上",u:"碗饭"}],
+    sel:[{id:"hunger",t:"饥饿感",o:["不明显","一般","容易饿","饿时心慌手抖"]}] },
+  { k:"taste", lb:"口味", opts:["口淡无味","口黏","口甜","口酸","口咸","想吃重口味","喜热饮","喜冷饮","喝冷的就不舒服"],
+    sel:[{id:"drinkTemp",t:"饮水温度",o:["偏热","温","偏凉/冰"]}] },
+  { k:"stomach", lb:"胃脘", opts:["胃胀","胃痛","胃里发凉","烧灼感","按着舒服","按着更痛","吞酸","反酸","恶心"],
+    sel:[{id:"acidTime",t:"反酸烧心多在",o:["弯腰时","起床时","晚上","饥饿时","吃饱后","早起"]}] },
+  { k:"vomit", lb:"呕吐", opts:["干呕","吐水","吐食物","吐口水","吐血","吐脓","吐酸苦水"] }
+]},
+{ t:"睡眠 · 精神", rows:[
+  { k:"sleep", lb:"睡眠", opts:["入睡难","睡眠浅","易醒","梦多","噩梦","早醒","白天没精神","白天精神好","不睡也爱躺着","打鼾","磨牙","起床后仍困"],
+    times:[{id:"sleepAt",t:"几点睡"},{id:"wakeAt",t:"几点起"}],
+    nums:[{id:"nap",t:"午睡",u:"分钟"}],
+    sel:[{id:"wakeFixed",t:"定时醒",o:["无","1–3点","3–5点","5–7点","时间不定"]}] },
+  { k:"mood", lb:"情绪", grade:{id:"stress",t:"近期压力/紧张程度",o:["无","轻","中","重"]},
+    opts:["心烦","急躁易怒","焦虑","情绪低落","爱叹气","易受惊","健忘：轻微","健忘：明显","健忘：转眼就忘","注意力差"] }
+]},
+{ t:"二便 · 汗出", rows:[
+  { k:"stool", lb:"大便", nums:[{id:"stoolDay",t:"",u:"天一次"},{id:"stoolCnt",t:"",u:"次/天"}],
+    opts:["硬球","偏硬","前硬后溏","成形正常","偏软","稀","水样","粘马桶","排不尽感","排时费力","肛门灼热"],
+    group:[{t:"异常所见",o:["黑色","有血","有脓","有粘液","有未消化食物"]}] },
+  { k:"urine", lb:"小便", nums:[{id:"urineDay",t:"白天",u:"次"},{id:"urineNight",t:"夜尿",u:"次"}],
+    opts:["尿床","大笑咳嗽时遗尿","听到水声就想解","尿急","排尿费力","次数多量又少","尿后余沥","尿痛"],
+    group:[{t:"颜色",o:["清","淡黄","很黄","尿血"]},{t:"质地",o:["清","浑浊","有豆腐渣"]}] },
+  { k:"sweat", lb:"汗出", opts:["不出汗","不易出汗","容易出汗","汗很多","阵发性身热汗出","盗汗","睡第一觉出汗","只有头颈出汗","半身出汗","手足心汗出","汗后怕冷","汗味重","腋臭"] }
+]},
+{ t:"口渴 · 寒热", rows:[
+  { k:"thirst", lb:"口干", opts:["晚上口干","起床后口干","口干不想喝水","喝水能解渴","喝水不解渴","喝水就吐","夜里渴醒"],
+    nums:[{id:"water",t:"一天饮水约",u:"ml"}],
+    sel:[{id:"sputum",t:"痰涎",o:["无","清稀痰","黄痰","粘痰难咯","痰中带血","口水多"]}] },
+  { k:"bitter", lb:"口苦", opts:["起床时口苦","晚上口苦","经常口苦","紧张时口苦","口臭","咽喉干","咽部异物感"] },
+  { k:"cold", lb:"寒热", opts:["穿得比身边人多","穿得比身边人少","怕冷","怕风","怕热","上热下寒","手足发凉","背部怕冷","午后潮热","自觉发热但体温不高"],
+    sel:[{id:"temp",t:"体温",o:["36℃ 以下","36–37℃","37–38℃","38–39℃","39℃ 及以上"]}] },
+  { k:"edema", lb:"浮肿", opts:["脚踝以下肿","眼睑肿","早起手胀","按之凹陷不起","午后下肢明显"] }
+]},
+{ t:"头面 · 五官", rows:[
+  { k:"head", lb:"头痛", opts:["一过性","轻微痛","严重","头痛欲裂","胀大感","紧缩感","左侧痛","右侧痛","前额","后脑勺","头顶","眉棱骨","偏头痛"],
+    sel:[{id:"headTrig",t:"加重因素",o:["受风","劳累","月经前后","情绪","晨起","午后"]}] },
+  { k:"dizzy", lb:"头晕", opts:["头晕","动才晕","睁眼晕","天旋地转","晕车晕船","眼前发黑","头重如裹","耳鸣","听力下降"] },
+  { k:"face", lb:"面色", opts:["发黄","发青","发白","发黑","额头黑","两颧红","满面通红","晦暗无光","眼周发黑"],
+    group:[{t:"贫血体征",o:["下眼睑颜色偏淡","嘴唇色淡"]}] },
+  { k:"orifice", lb:"孔窍", opts:["口唇起泡","牙龈肿痛","牙龈出血","牙疼","鼻中生疮","嘴角长疮","鼻子干","鼻子气热","鼻塞流涕","眼干涩","眼睛红","视物模糊","听力下降"] }
+]},
+{ t:"胸腹 · 四肢", rows:[
+  { k:"chest", lb:"胸胁", opts:["前胸疼","胸闷","后胸疼","后背沉","左胸疼","右胸疼","左背疼","右背疼","后背怕冷","胁肋胀满","心慌","气短"] },
+  { k:"limb", lb:"四肢", opts:["不灵便","两腿无力","偏瘫","关节疼","关节肿大","遇冷关节痛","阴天关节痛","晨起僵硬","小腿抽筋","手脚麻木"] },
+  { k:"handfoot", lb:"手足", opts:["手心热","足心热","手心汗多","足心汗多","手背凉","下肢发凉","足跟痛"] },
+  { k:"pain", lb:"有痛处", opts:["腋下","左胸里面","右胸里面","胸中间","左肋骨","右肋骨","腰部","肩颈","膝关节"],
+    note:"疼痛性质（胀痛/刺痛/酸痛、持续或阵发、何时加重）" }
+]},
+{ t:"妇科 · 皮肤", rows:[
+  { k:"mens", lb:"例假", only:"female", opts:["闭经（1 个月以上没来）","提前","准时","有时提前有时延后","延后 1 周以内","延后 1 周以上","痛经","血块","经前乳房胀","经前情绪差","白带多","白带色黄","带下异味","外阴痒"],
+    group:[{t:"经量",o:["量多","量少","正常"]},{t:"经色",o:["色淡","偏淡","正常","偏黑","黑色"]}],
+    sel:[{id:"mensCycle",t:"周期",o:["21–25天","26–30天","31–35天","35天以上","不规律"]},{id:"mensDay",t:"行经",o:["3天以内","4–5天","6–7天","7天以上"]}] },
+  { k:"skin", lb:"皮肤", opts:["牛皮癣","过敏性皮炎","荨麻疹","粉刺","湿疹","皮肤干燥","皮肤瘙痒","遇冷起疹","出汗后痒","色素沉着"] }
+]},
+{ t:"呼吸 · 其他", rows:[
+  { k:"cough", lb:"咳喘", opts:["咳嗽","喘","遇冷加重","运动后加重","咳嗽浅","咳嗽深","白天重","晚上重","夜间咳醒","咽痒即咳","久咳不愈"] },
+  { k:"other", lb:"其它", opts:["高血压","低血压","糖尿病","心烦","嗳气","耳鸣","脱发","口疮反复","体重近期下降","体重近期增加","乏力"],
+    nums:[{id:"sbp",t:"血压",u:"mmHg",w:1},{id:"dbp",t:"/",u:"",w:1}],
+    note:"其它未列出的不适、既往病史、手术史、过敏史" }
+]},
+{ t:"舌诊 · 脉诊（由医师填写）", doctor:true, rows:[
+  { k:"tongue", lb:"舌诊", custom:"tongue" },
+  { k:"pulse", lb:"脉诊", opts:["浮","沉","迟","数","滑","涩","弦","细","濡","洪","结代","有力","无力"],
+    nums:[{id:"hr",t:"心率",u:"次/分"}],
+    sel:[{id:"pulsePos",t:"位置",o:["左手","右手","左右皆同"]},{id:"pulseDepth",t:"取法",o:["浮取明显","中取明显","沉取明显"]}],
+    group:[{t:"寸关尺",o:["寸强","关强","尺强","寸弱","关弱","尺弱"]}] }
+]}
+];
+
+/* ============ 渲染 ============ */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const form=$("#form");
+let BID=0;
+
+function chipHTML(kind,name,text,neg,grp){
+  return `<label class="chip ${neg?'no':''}" data-k="${name}" data-v="${text.replace(/"/g,'')}"${grp?` data-grp="${grp}"`:""}>
+    <input type="${kind}" name="${name}" value="${text.replace(/"/g,'')}"><span>${text}</span></label>`;
+}
+function fieldHTML(r){
+  let h="";
+  if(r.opts) h+=r.opts.map(o=>chipHTML("checkbox",r.k,o,/^(不出汗|不易出汗|正常|准时|成形正常|无)$/.test(o))).join("");
+  if(r.group) r.group.forEach(g=>{ h+=`<span class="u" style="width:100%;margin-top:4px">${g.t}：</span>`+g.o.map(o=>chipHTML("checkbox",r.k,o,false,g.t)).join(""); });
+  if(r.nums) r.nums.forEach(n=>{ h+=`<span class="inline">${n.t}<input type="tel" data-num="${r.k}_${n.id}" class="${n.w?'w85':''}" inputmode="decimal">${n.u?`<span class="u">${n.u}</span>`:""}</span>`; });
+  if(r.times) r.times.forEach(n=>{ h+=`<span class="inline">${n.t}<input type="time" data-num="${r.k}_${n.id}"></span>`; });
+  if(r.sel) r.sel.forEach(s=>{ h+=`<span class="inline">${s.t}<select data-num="${r.k}_${s.id}"><option value="">—</option>${s.o.map(o=>`<option>${o}</option>`).join("")}</select></span>`; });
+  if(r.grade) h+=`<div class="grade" data-grade="${r.grade.id}">${r.grade.o.map((o,i)=>`<label class="gbtn" data-g="${r.grade.id}" data-v="${o}"><input type="radio" name="${r.grade.id}" value="${o}"><span>${o}</span></label>`).join("")}</div>`;
+  if(r.note) h+=`<textarea class="note" data-num="${r.k}_note" placeholder="补充：${r.note}"></textarea>`;
+  return h;
+}
+function tongueHTML(){
+  return `<div class="tongue">
+    <div class="tbox"><h4>舌质（舌体颜色）</h4>
+      <svg class="tongueimg" viewBox="0 0 120 110">
+        <path d="M22 14c0-4 76-4 76 0 4 26 6 58-8 76-8 10-52 10-60 0-14-18-12-50-8-76z" fill="#f3c9bd" stroke="#d79a92" stroke-width="1.5"/>
+        <path d="M60 22c14 0 24 8 24 20S74 66 60 66 36 54 36 42 46 22 60 22z" fill="#f7dcd4" opacity=".55"/>
+        <path d="M40 78c6 6 34 6 40 0" fill="none" stroke="#e0a89f" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <div style="display:flex;flex-wrap:wrap;gap:7px">
+      ${["淡红（正常）","红","暗红","淡白","紫暗","有瘀点","有齿痕","裂纹","胖大","瘦薄","舌体歪斜"].map(o=>chipHTML("checkbox","tongue",o,false,"舌质")).join("")}
+      </div>
+      <div class="inline" style="margin-top:6px">舌形
+        <select data-num="tongue_shape"><option value="">—</option><option>正常</option><option>胖大</option><option>瘦薄</option><option>裂纹</option><option>齿痕明显</option><option>点刺</option></select></div>
+    </div>
+    <div class="tbox"><h4>舌苔</h4>
+      <svg class="tongueimg" viewBox="0 0 120 110">
+        <path d="M22 14c0-4 76-4 76 0 4 26 6 58-8 76-8 10-52 10-60 0-14-18-12-50-8-76z" fill="#f6efe2" stroke="#ddceb6" stroke-width="1.5"/>
+        <path d="M28 30c10-6 54-6 64 0 3 20 4 44-6 58-6 8-46 8-52 0-10-14-9-38-6-58z" fill="#e8e2d0" opacity=".8"/>
+        <g stroke="#cdc2a8" stroke-width="1.4" opacity=".8"><path d="M40 44h40M36 56h48M42 68h36"/></g>
+      </svg>
+      <div style="display:flex;flex-wrap:wrap;gap:7px">
+      ${["苔薄","苔厚","白苔","黄苔","灰苔","黑苔","腻苔","腐苔","少苔","无苔","剥落苔","苔干","苔滑润"].map(o=>chipHTML("checkbox","tongue_coat",o,false,"舌苔")).join("")}
+      </div>
+      <div class="inline" style="margin-top:6px">苔分布
+        <select data-num="tongue_dist"><option value="">—</option><option>全舌</option><option>舌尖</option><option>舌中</option><option>舌根</option><option>舌边</option><option>半侧</option></select></div>
+    </div>
+    <div class="tbox" style="flex:1 1 100%"><h4>舌象照片（选填，最多 3 张）</h4>
+      <label class="upbtn">📷 上传舌面照 / 舌下静脉照
+        <input type="file" accept="image/*" multiple data-photo="tongue">
+      </label>
+      <div class="thumb" id="ph_tongue"></div>
+    </div></div>`;
+}
+
+SECTIONS.forEach((s,i)=>{
+  const el=document.createElement("section");
+  el.className="block"+(i>0?" closed":"");
+  el.innerHTML=`<div class="bhead" onclick="this.parentNode.classList.toggle('closed')">
+      <div class="no">${i+1}</div><h3>${s.t}</h3>
+      ${s.doctor?'<span class="cnt">医师填</span>':''}<span class="cnt" data-cnt="${i}">0</span><span class="arw">▼</span>
+    </div><div class="bbody">${
+      s.rows.map(r=>{
+        if(r.only==="female"||r.only==="male"){
+          const sex=r.only==="female"?["男","女"]:["男"];
+          return `<div class="row" data-sexrow="${r.only}" ${r.only==="female"?'style="display:none"':''}><div class="lb">${r.lb}</div><div class="ct">${fieldHTML(r)}</div></div>`;
+        }
+        return `<div class="row" data-row="${r.k}" data-lb="${r.lb}"><div class="lb">${r.lb}</div><div class="ct">${r.custom==="tongue"?tongueHTML():fieldHTML(r)}</div></div>`;
+      }).join("")
+    }</div>`;
+  form.appendChild(el);
+});
+
+/* ===== 状态与受控渲染（单一数据源，避免 DOM 与数据不同步） ===== */
+const STATE = { chips:{}, nums:{}, grade:{} };
+function ck(name,val){ return STATE.chips[name+''+val]; }
+function setCk(name,val,on){ STATE.chips[name+''+val]=!!on; }
+function renderAll(){
+  $$(".chip").forEach(c=>{
+    const on=!!ck(c.dataset.k,c.dataset.v);
+    c.classList.toggle("on",on);
+    const i=c.querySelector("input"); if(i.checked!==on) i.checked=on;
+  });
+  $$("[data-num]").forEach(n=>{ const v=STATE.nums[n.dataset.num]||""; if(n.value!==v) n.value=v; });
+  $$(".gbtn").forEach(g=>{ const on=STATE.grade[g.dataset.g]===g.dataset.v;
+    g.classList.toggle("on",on); const i=g.querySelector("input"); if(i) i.checked=on; });
+  if(typeof syncSex==="function") syncSex(true);
+  updateProgress();
+}
+document.addEventListener("change",e=>{
+  const t=e.target;
+  armAutoSave();
+  const c=t.closest && t.closest(".chip");
+  if(c){ setCk(c.dataset.k,c.dataset.v,t.checked); renderAll(); return; }
+  const g=t.closest && t.closest(".gbtn");
+  if(g && t.type==="radio"){ STATE.grade[g.dataset.g]=t.checked?g.dataset.v:""; renderAll(); return; }
+  if(t.id==="b_sex"){ renderAll(); return; }
+  if(t.dataset && t.dataset.num){ STATE.nums[t.dataset.num]=t.value; updateProgress(); return; }
+});
+document.addEventListener("input",e=>{
+  const t=e.target;
+  if(t.dataset && t.dataset.num){ STATE.nums[t.dataset.num]=t.value; updateProgress(); armAutoSave(); return; }
+  if(t.id && t.id.startsWith("b_")){ updateProgress(); armAutoSave(); }
+});
+
+function syncSex(silent){
+  const v=$("#b_sex").value;
+  $$("[data-sexrow]").forEach(r=>{
+    const show = r.dataset.sexrow==="female" ? (v==="女") : true;
+    if(!show){
+      $$(".chip,.gbtn",r).forEach(x=>{
+        if(x.dataset && x.dataset.k && x.dataset.v){ setCk(x.dataset.k,x.dataset.v,false); }
+        if(x.dataset && x.dataset.g){ STATE.grade[x.dataset.g]=""; }
+      });
+      $$("[data-num]",r).forEach(n=>{ STATE.nums[n.dataset.num]=""; });
+    }
+    r.style.display = show ? "" : "none";
+  });
+  if(!silent) updateProgress();
+}
+
+/* 图片压缩 */
+const photos={};
+document.addEventListener("change",async e=>{
+  const inp=e.target.closest("[data-photo]"); if(!inp||!inp.files.length) return;
+  const key=inp.dataset.photo; photos[key]=photos[key]||[];
+  for(const f of inp.files){
+    const data=await compress(f);
+    photos[key].push(data);
+  }
+  inp.value="";
+  renderPhotos(key);
+});
+function compress(file){
+  return new Promise(res=>{
+    const img=new Image();
+    img.onload=()=>{
+      const m=1000, sc=Math.min(1,m/Math.max(img.width,img.height));
+      const cv=document.createElement("canvas");
+      cv.width=img.width*sc; cv.height=img.height*sc;
+      cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+      res(cv.toDataURL("image/jpeg",.72));
+    };
+    img.src=URL.createObjectURL(file);
+  });
+}
+function renderPhotos(key){
+  const box=$("#ph_"+key); if(!box) return;
+  box.innerHTML=(photos[key]||[]).map((d,i)=>`<div><img src="${d}"><br><button class="btn gho sm" style="margin-top:3px;padding:2px 6px;font-size:11px" onclick="delPhoto('${key}',${i})">删除</button></div>`).join("")
+    +`<span>共 ${(photos[key]||[]).length}/3 张，将随问诊单一并提交</span>`;
+}
+function delPhoto(k,i){ photos[k].splice(i,1); renderPhotos(k); }
+
+/* 进度 */
+function collect(){
+  const d={basic:{},sections:[],photos:{}};
+  ["name","sex","age","date","h","w","tel","cc","pi"].forEach(x=>d.basic[x]=$(`#b_${x}`).value.trim());
+  d.basic.hw=(d.basic.h&&d.basic.w)?d.basic.h+"cm / "+d.basic.w+"kg":"";
+  SECTIONS.forEach((s,i)=>{
+    const sec={title:s.t,items:[]};
+    s.rows.forEach(r=>{
+      const item={label:r.lb,values:[],extra:{}};
+      const row=$(`[data-row="${r.k}"]`);
+      if(!row) return;
+      $$(".chip",row).forEach(c=>{ c.dataset.lb=r.lb; });
+      if(r.custom==="tongue"){
+        $$('.chip.on',row).forEach(c=>{
+          if(!ck(c.dataset.k,c.dataset.v)) return;
+          if(c.dataset.grp) { (item.extra[c.dataset.grp]=item.extra[c.dataset.grp]||[]).push(c.dataset.v); }
+          else item.values.push(c.dataset.v);
+        });
+        Object.entries(item.extra).forEach(([k,v])=>item.extra[k]=v.join("、"));
+        ["舌质","舌苔"].forEach(k=>{ if(!item.extra[k]) delete item.extra[k]; });
+        const sh=$('[data-num="tongue_shape"]',row); if(sh.value) item.extra["舌形"]=sh.value;
+        const di=$('[data-num="tongue_dist"]',row); if(di.value) item.extra["苔分布"]=di.value;
+        if((photos.tongue||[]).length) item.extra["照片"]=photos.tongue.length+" 张";
+        if(item.values.length||Object.keys(item.extra).length) sec.items.push(item);
+        return;
+      }
+      const main=[], grouped={};
+      $$(".chip",row).forEach(c=>{
+        if(!ck(c.dataset.k,c.dataset.v)) return;
+        if(c.dataset.grp){ (grouped[c.dataset.grp]=grouped[c.dataset.grp]||[]).push(c.dataset.v); }
+        else main.push(c.dataset.v);
+      });
+      item.values=[...new Set(main)];
+      Object.entries(grouped).forEach(([k,v])=>{ if(v.length) item.extra[k]=[...new Set(v)].join("、"); });
+      (r.group||[]).forEach(g=>{ if(item.extra[g.t]===undefined) item.extra[g.t]="未选"; });
+      $$("[data-num]",row).forEach(n=>{
+        const v=(STATE.nums[n.dataset.num]||"").trim(); if(!v) return;
+        let key=n.dataset.num.startsWith(r.k+"_")?n.dataset.num.slice(r.k.length+1):n.dataset.num;
+        const map={lunch:"中午主食",dinner:"晚上主食",stoolDay:"天数",stoolCnt:"次数",urineDay:"白天次数",urineNight:"夜尿次数",
+          water:"日饮水量",sleepAt:"入睡",wakeAt:"起床",nap:"午睡",sbp:"收缩压",dbp:"舒张压",hr:"心率",
+          hunger:"饥饿感",drinkTemp:"饮水温度",acidTime:"反酸烧心多在",wakeFixed:"定时醒",temp:"体温",
+          headTrig:"头痛加重因素",mensCycle:"周期",mensDay:"行经天数",pulsePos:"脉位",pulseDepth:"取法",note:"补充"};
+        item.extra[map[key]||key]= n.dataset.num.endsWith("_note")? v : v;
+      });
+      if(r.grade && STATE.grade[r.grade.id]) item.extra[r.grade.t]=STATE.grade[r.grade.id];
+      if(r.group) r.group.forEach(g=>{
+        const vals=$$(".chip.on",row).filter(c=>c.dataset.k.startsWith(r.k+"_")).map(c=>c.dataset.v);
+        // 分组选项已在 values 中，保持不变
+      });
+      if(item.values.length||Object.keys(item.extra).length) sec.items.push(item);
+    });
+    d.sections.push(sec);
+  });
+  d.photos=photos;
+  return d;
+}
+function updateProgress(){
+  const total=$$(".row",form).length + 9;
+  let done=0;
+  ["name","sex","age","date","cc"].forEach(x=>{ if($(`#b_${x}`).value.trim()) done++; });
+  SECTIONS.forEach((s,i)=>{
+    const root=$(`[data-cnt="${i}"]`).closest(".block");
+    const has=$$(".chip",root).some(c=>ck(c.dataset.k,c.dataset.v))
+      ||$$("[data-num]",root).some(n=>(STATE.nums[n.dataset.num]||"").trim())
+      ||$$(".gbtn",root).some(g=>STATE.grade[g.dataset.g])
+      ||(photos.tongue&&photos.tongue.length);
+    if(has) done++;
+    $(`[data-cnt="${i}"]`).textContent=has?"已填":"未填";
+  });
+  const p=Math.round(done/total*100);
+  $("#pfill").style.width=p+"%"; $("#ptxt").textContent=p+"%";
+  const ok=$("#b_name").value.trim()&&$("#b_cc").value.trim();
+  $("#reqtxt").textContent=ok?"已完成":"缺姓名/主诉";
+  $("#reqtxt").style.color=ok?"var(--ok)":"var(--warn)";
+}
+
+/* 文本小结 */
+function toText(d){
+  const L=[];
+  L.push("========== 中医问诊单 ==========");
+  L.push(`填写时间：${new Date().toLocaleString("zh-CN",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"})}`);
+  L.push(`姓名：${d.basic.name||"—"}　性别：${d.basic.sex||"—"}　年龄：${d.basic.age||"—"} 岁`);
+  L.push(`日期：${d.basic.date||"—"}　身高体重：${d.basic.hw||"—"}　电话：${d.basic.tel||"—"}`);
+  L.push(`主诉：${d.basic.cc||"—"}`);
+  if(d.basic.pi) L.push(`现病史/用药：${d.basic.pi}`);
+  d.sections.forEach(s=>{
+    if(!s.items.length) return;
+    L.push("\n【"+s.title+"】");
+    s.items.forEach(it=>{
+      const parts=[];
+      if(it.values.length) parts.push(it.values.join("、"));
+      const ex=Object.entries(it.extra).filter(([k])=>k!=="补充").map(([k,v])=>`${k} ${v}`);
+      if(ex.length) parts.push(ex.join("；"));
+      if(it.extra["补充"]) parts.push("补充："+it.extra["补充"]);
+      if(parts.length) L.push(`  ${it.label}：${parts.join("｜")}`);
+    });
+  });
+  L.push("\n—— 由患者线上自填，仅供参考，须结合面诊四诊合参 ——");
+  return L.join("\n");
+}
+
+function copyResult(){
+  const t=$("#resultText");
+  const done=()=>toast("已复制，回微信长按输入框粘贴发送");
+  const fallback=()=>{
+    t.removeAttribute("readonly"); t.focus(); t.select(); t.setSelectionRange(0,99999);
+    let ok=false; try{ ok=document.execCommand("copy"); }catch(e){}
+    t.setAttribute("readonly","");
+    if(ok) done(); else toast("请长按文本框 → 全选 → 复制");
+  };
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t.value).then(done).catch(fallback);
+  } else fallback();
+}
+async function shareResult(){
+  const txt=$("#resultText").value;
+  try{
+    if(navigator.share){ await navigator.share({title:"问诊单-"+$("#b_name").value, text:txt}); }
+    else { toast("当前环境不支持分享，请用复制按钮"); }
+  }catch(e){}
+}
+function downloadResult(){
+  const d=collect();
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([toText(d)],{type:"text/plain;charset=utf-8"}));
+  a.download=`问诊单_${d.basic.name||"患者"}_${d.basic.date||""}.txt`;
+  a.click(); toast("已保存");
+}
+
+/* 草稿恢复 */
+function loadDraft(){
+  try{
+    const d=JSON.parse(localStorage.getItem("wq_draft")); if(!d) return;
+    Object.entries(d.basic||{}).forEach(([k,v])=>{ const el=$("#b_"+k); if(el) el.value=v||""; });
+    const labels={};
+    (d.sections||[]).forEach(sec=>sec.items.forEach(it=>{ labels[it.label]={v:it.values||[],e:it.extra||{}}; }));
+    $$(".chip").forEach(c=>{
+      const lb=c.dataset.lb; if(!lb) return;
+      const it=labels[lb]; if(!it) return;
+      const g=c.dataset.grp;
+      setCk(c.dataset.k,c.dataset.v, g ? (it.e[g]||"").split("、").includes(c.dataset.v) : it.v.includes(c.dataset.v));
+    });
+    if(d.nums) Object.entries(d.nums).forEach(([k,v])=>{ STATE.nums[k]=String(v||""); });
+    if(d.grade) Object.entries(d.grade).forEach(([k,v])=>{ STATE.grade[k]=v; });
+    Object.entries(d.photos||{}).forEach(([k,v])=>{ photos[k]=v; renderPhotos(k); });
+    syncSex(); updateProgress();
+  }catch(err){}
+}
+
+/* 生成本地小结（不联网、不上传） */
+function openResult(){
+  const d=collect();
+  if(!d.basic.name){ toast("请先填写姓名"); $("#b_name").focus(); return; }
+  if(!d.basic.cc){ toast("请填写主诉（哪里最不舒服）"); $("#b_cc").focus(); return; }
+  $("#resultText").value=toText(d);
+  $("#mask").classList.add("show");
+  $("#shareBtn").style.display = navigator.share ? "" : "none";
+  localStorage.removeItem("wq_draft");   // 已生成小结，清掉旧草稿，避免下次打开覆盖新填写
+}
+function closeResult(){ $("#mask").classList.remove("show"); }
+
+/* 计时自动存草稿：误关/闪退不丢 */
+let autoTimer=null;
+function armAutoSave(){
+  clearTimeout(autoTimer);
+  autoTimer=setTimeout(()=>{ if($("#b_name").value.trim()||$("#b_cc").value.trim()) saveDraftSilent(); },1500);
+}
+function saveDraftSilent(){
+  const d=collect(); d.nums=STATE.nums; d.grade=STATE.grade; d.ts=Date.now();
+  try{ localStorage.setItem("wq_draft",JSON.stringify(d)); }catch(e){}
+}
+function saveDraft(silent){
+  saveDraftSilent();
+  if(silent) toast("草稿已存在本机，下次打开自动恢复");
+}
+window.addEventListener("beforeunload",saveDraftSilent);
+document.addEventListener("visibilitychange",()=>{ if(document.hidden) saveDraftSilent(); });
+
+let tm;
+function toast(m){ const el=$("#msg"); el.textContent=m; el.classList.add("show"); clearTimeout(tm); tm=setTimeout(()=>el.classList.remove("show"),2200); }
+
+/* 初始化 */
+(function init(){
+  $("#b_date").valueAsDate=new Date();
+  // 性别行显隐需在渲染后
+})();
+window.addEventListener("load",()=>{
+  const had = !!localStorage.getItem("wq_draft");
+  loadDraft(); renderAll();
+  if(had) setTimeout(()=>toast("已恢复上次未完成的填写"),400);
+});
+</script>
+</body>
+</html>
